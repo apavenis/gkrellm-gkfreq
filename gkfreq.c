@@ -41,6 +41,7 @@
 #define max(a, b) (((a) > (b))? (a) : (b))
 
 #define GKFREQ_CONFIG_KEYWORD "gkfreq"
+#define GKFREQ_DEFAULT_FORMAT "$L: $G"
 
 static GkrellmMonitor *monitor;
 static GkrellmPanel *panel;
@@ -344,7 +345,7 @@ static void load_plugin_config(gchar *arg)
     if ((sscanf(arg, "%31s %511[^\n]", config, item)) == 2)
         gkrellm_dup_string(&text_format, item);
     else
-        gkrellm_dup_string(&text_format, "$L: $G");
+        gkrellm_dup_string(&text_format, GKFREQ_DEFAULT_FORMAT);
 }
 
 
@@ -444,6 +445,9 @@ GkrellmMonitor* gkrellm_init_plugin()
 {
     style_id = gkrellm_add_meter_style(&plugin_mon, "gkfreq");
     monitor = &plugin_mon;
+
+    /* there is nothing to load before the config was saved once */
+    gkrellm_dup_string(&text_format, GKFREQ_DEFAULT_FORMAT);
 
     return &plugin_mon;
 }
