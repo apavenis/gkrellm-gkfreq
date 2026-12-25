@@ -1,4 +1,5 @@
-CFLAGS += -O2 -fpic -Wall `pkg-config gkrellm --cflags`
+# GKrellM headers declare callbacks as func(), in C23 that means no arguments
+CFLAGS += -std=gnu17 -O2 -fpic -Wall `pkg-config gkrellm --cflags`
 
 # maximum cpus supported by your kernel
 #MAX_CPUS := $(shell cat /sys/devices/system/cpu/kernel_max)
