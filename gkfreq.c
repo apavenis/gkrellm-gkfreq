@@ -19,6 +19,7 @@
  *                                                                           *
  *****************************************************************************/
 #include <stdio.h>
+#include <stdlib.h>
 #include <sys/time.h>
 #include <sys/stat.h>
 #include <string.h>
@@ -333,6 +334,8 @@ static void create_plugin_tab(GtkWidget *tab_vbox)
 
 static void save_plugin_config(FILE *f)
 {
+    /* older versions take any value as text_format, so that must be last */
+    fprintf(f, "%s draw_usage %d\n", GKFREQ_CONFIG_KEYWORD, draw_usage);
     fprintf(f, "%s text_format %s\n", GKFREQ_CONFIG_KEYWORD, text_format);
 }
 
@@ -342,10 +345,16 @@ static void load_plugin_config(gchar *arg)
     gchar config[32] = {0};
     gchar item[512];
     
-    if ((sscanf(arg, "%31s %511[^\n]", config, item)) == 2)
+    int n = sscanf(arg, "%31s %511[^\n]", config, item);
+
+    if (strcmp(config, "draw_usage") == 0) {
+        if (n == 2)
+            draw_usage = atoi(item) != 0;
+    } else if (n == 2) {
         gkrellm_dup_string(&text_format, item);
-    else
+    } else {
         gkrellm_dup_string(&text_format, GKFREQ_DEFAULT_FORMAT);
+    }
 }
 
 
