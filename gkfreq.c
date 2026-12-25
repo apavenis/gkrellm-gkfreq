@@ -23,7 +23,12 @@
 #include <sys/stat.h>
 #include <string.h>
 #include <unistd.h>
-#include <gkrellm2/gkrellm.h>
+#include <gtk/gtk.h>
+#if GTK_CHECK_VERSION(3, 0, 0)
+ #include <gkrellm3/gkrellm.h>
+#else
+ #include <gkrellm2/gkrellm.h>
+#endif
 
 /*
  * plugin can be compiled to handle maximum supported kernel cpus
@@ -185,6 +190,14 @@ static void read_usage(guint* buf)
 }
 
 
+#if GTK_CHECK_VERSION(3, 0, 0)
+static gboolean panel_draw_event(GtkWidget *widget, cairo_t *cr, gpointer data)
+{
+    gkrellm_cairo_draw_pixmap(cr, panel->pixmap);
+
+    return FALSE;
+}
+#else
 static gint panel_expose_event(GtkWidget *widget, GdkEventExpose *ev)
 {
     gdk_draw_pixmap(widget->window,
@@ -199,6 +212,7 @@ static gint panel_expose_event(GtkWidget *widget, GdkEventExpose *ev)
 
     return 0;
 }
+#endif
 
 
 static void update_plugin()
@@ -224,9 +238,8 @@ static void update_plugin()
         decal_freq[idx]->x = 0;
         if (!draw_usage)
         {
-            w_text = gdk_string_width(
-                gdk_font_from_description(decal_freq[idx]->text_style.font),
-                info);
+            w_text = gkrellm_gdk_string_width(
+                decal_freq[idx]->text_style.font, info);
             decal_freq[idx]->x = (w - w_text) / 2;
         }
         gkrellm_draw_decal_text(panel, decal_freq[idx], info, 0);
@@ -235,9 +248,8 @@ static void update_plugin()
         if (draw_usage)
         {
             snprintf(usage, 32, "%d%%", cpu_usage[idx]);
-            w_text = gdk_string_width(
-                gdk_font_from_description(decal_usage[idx]->text_style.font),
-                usage);
+            w_text = gkrellm_gdk_string_width(
+                decal_usage[idx]->text_style.font, usage);
             
             decal_usage[idx]->x = w - m->left - m->right - w_text - 1;        
             gkrellm_draw_decal_text(panel, decal_usage[idx], usage, 0);
@@ -273,7 +285,7 @@ static gchar *gkfreq_info_text[] = {
 
 static void cb_usage(GtkWidget *button, gpointer data)
 {
-    draw_usage = GTK_TOGGLE_BUTTON(button)->active;
+    draw_usage = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button));
 }
 
 static void create_plugin_tab(GtkWidget *tab_vbox)
@@ -294,12 +306,12 @@ static void create_plugin_tab(GtkWidget *tab_vbox)
                                       4, 0, TRUE);
     hbox = gtk_hbox_new(FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vbox1), hbox, FALSE, FALSE, 0);
-    text_format_combo_box = gtk_combo_box_entry_new_text();
+    text_format_combo_box = gtk_combo_box_text_new_with_entry();
     gtk_box_pack_start(GTK_BOX(hbox), text_format_combo_box, TRUE, TRUE, 0);
-    gtk_combo_box_append_text(GTK_COMBO_BOX(text_format_combo_box),
-                              text_format);
-    gtk_combo_box_append_text(GTK_COMBO_BOX(text_format_combo_box),
-                              _("$L: $F"));
+    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(text_format_combo_box),
+                                   text_format);
+    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(text_format_combo_box),
+                                   _("$L: $F"));
     gtk_combo_box_set_active(GTK_COMBO_BOX(text_format_combo_box), 0);
     
     g_signal_connect(G_OBJECT(GTK_COMBO_BOX(text_format_combo_box)),
@@ -385,10 +397,17 @@ static void create_plugin(GtkWidget *vbox, gint first_create)
     gkrellm_panel_create(vbox, monitor, panel);
 
     if (first_create) {
+#if GTK_CHECK_VERSION(3, 0, 0)
+        g_signal_connect(G_OBJECT(panel->drawing_area),
+                         "draw",
+                         G_CALLBACK(panel_draw_event),
+                         NULL);
+#else
         g_signal_connect(G_OBJECT(panel->drawing_area),
                          "expose_event",
                          G_CALLBACK(panel_expose_event),
                          NULL);
+#endif
         
         g_signal_connect(G_OBJECT(panel->drawing_area),
                          "button_press_event",

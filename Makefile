@@ -10,6 +10,8 @@ CFLAGS += -std=gnu17 -O2 -fpic -Wall `pkg-config gkrellm --cflags`
 # defaults to current CPU count
 MAX_CPUS := $(shell nproc)
 
+# the GTK 3 version of GKrellM uses ~/.gkrellm3, the GTK 2 version ~/.gkrellm2
+GKRELLM_DIR := $(if $(findstring gtk+-3.0,$(shell pkg-config gkrellm --print-requires)),gkrellm3,gkrellm2)
 
 
 all: gkfreq.so
@@ -21,7 +23,8 @@ gkfreq.so: gkfreq.o
 	$(CC) -shared -ogkfreq.so gkfreq.o
 
 install:
-	install -m755 gkfreq.so ~/.gkrellm2/plugins/
+	install -d ~/.$(GKRELLM_DIR)/plugins
+	install -m755 gkfreq.so ~/.$(GKRELLM_DIR)/plugins/
 
 clean:
 	rm -rf *.o *.so

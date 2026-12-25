@@ -1,2 +1,3 @@
-run make then copy gkfreq.so to your gkrellm2 plugins directory
-'make install' will copy the file to ~/.gkrellm2/plugins/
+run make then copy gkfreq.so to your gkrellm plugins directory
+'make install' will copy the file to ~/.gkrellm3/plugins/ if the installed
+GKrellM uses GTK 3, or to ~/.gkrellm2/plugins/ if it uses GTK 2
