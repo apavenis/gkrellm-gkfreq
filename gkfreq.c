@@ -312,7 +312,7 @@ static void create_plugin_tab(GtkWidget *tab_vbox)
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(text_format_combo_box),
                                    text_format);
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(text_format_combo_box),
-                                   _("$L: $F"));
+                                   _("$L: $M"));
     gtk_combo_box_set_active(GTK_COMBO_BOX(text_format_combo_box), 0);
     
     g_signal_connect(G_OBJECT(GTK_COMBO_BOX(text_format_combo_box)),
